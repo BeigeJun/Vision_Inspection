@@ -1,0 +1,193 @@
+﻿<Window x:Class="DL_ImageInspector_Example.Views.MainView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:DL_ImageInspector_Example.Converters"
+        Title="ImageInspector" Height="650" Width="1000"
+        Background="#1E1E1E">
+
+    <Window.Resources>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="280"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- 왼쪽: 이미지 표시 영역 -->
+        <Border Grid.Column="0" Grid.Row="0"
+                Background="#2D2D2D" BorderBrush="#555" BorderThickness="1"
+                Margin="0,0,10,0">
+            <Grid>
+                <TextBlock Text="이미지를 불러오세요"
+                           Foreground="#888" FontSize="18"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                <Image Source="{Binding CurrentImagePath}"
+                       Stretch="Uniform" Margin="5"/>
+            </Grid>
+        </Border>
+
+        <!-- 오른쪽: 컨트롤 패널 -->
+        <Grid Grid.Column="1" Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Row 0: 모델 로드 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 1: 폴더 선택 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 2: CPU/GPU + 모델 포맷 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 3: 검사 시작 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 4: 다음 이미지 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 5: 현재 결과 -->
+                <RowDefinition Height="*"/>
+                <!-- Row 6: 썸네일 그리드 -->
+                <RowDefinition Height="Auto"/>
+                <!-- Row 7: 전체 결과 버튼 -->
+            </Grid.RowDefinitions>
+
+            <!-- 모델 로드 -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <TextBlock Text="모델 경로" Foreground="#AAA" FontSize="11" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="70"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding ModelPath}"
+                             Background="#3C3C3C" Foreground="White"
+                             BorderBrush="#555" Padding="4" IsReadOnly="True"/>
+                    <Button Grid.Column="1" Content="로드"
+                            Command="{Binding LoadModelCommand}"
+                            Margin="4,0,0,0" Padding="4"
+                            Background="#C47B00" Foreground="White" BorderThickness="0"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- 폴더 선택 -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                <TextBlock Text="폴더 경로" Foreground="#AAA" FontSize="11" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="70"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding FolderPath}"
+                             Background="#3C3C3C" Foreground="White"
+                             BorderBrush="#555" Padding="4" IsReadOnly="True"/>
+                    <Button Grid.Column="1" Content="찾아보기"
+                            Command="{Binding SelectFolderCommand}"
+                            Margin="4,0,0,0" Padding="4"
+                            Background="#0078D4" Foreground="White" BorderThickness="0"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- CPU/GPU + 모델 포맷 선택 -->
+            <Grid Grid.Row="2" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#3C3C3C" BorderBrush="#555"
+                        BorderThickness="1" Padding="8" Margin="0,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="실행 장치" Foreground="#AAA" FontSize="11" Margin="0,0,0,4"/>
+                        <ComboBox SelectedValue="{Binding SelectedDevice}"
+                                  SelectedValuePath="Content"
+                                  Background="#3C3C3C" Foreground="White">
+                            <ComboBoxItem Content="CPU" IsSelected="True"/>
+                            <ComboBoxItem Content="GPU"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="#3C3C3C" BorderBrush="#555"
+                        BorderThickness="1" Padding="8" Margin="4,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="모델 포맷" Foreground="#AAA" FontSize="11" Margin="0,0,0,4"/>
+                        <ComboBox SelectedValue="{Binding SelectedFormat}"
+                                  SelectedValuePath="Content"
+                                  Background="#3C3C3C" Foreground="White">
+                            <ComboBoxItem Content="ONNX" IsSelected="True"/>
+                            <ComboBoxItem Content="TensorRT"/>
+                            <ComboBoxItem Content="OpenVINO"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 검사 시작 버튼 -->
+            <Button Grid.Row="3" Content="검사 시작"
+                    Command="{Binding StartInspectionCommand}"
+                    Height="40" Margin="0,0,0,8"
+                    Background="#107C10" Foreground="White"
+                    FontSize="14" FontWeight="Bold" BorderThickness="0"/>
+
+            <!-- 다음 이미지 버튼 -->
+            <Button Grid.Row="4" Content="다음 이미지 넘어가기"
+                    Command="{Binding NextImageCommand}"
+                    Height="36" Margin="0,0,0,8"
+                    Background="#0078D4" Foreground="White" BorderThickness="0"/>
+
+            <!-- 현재 결과 표시 -->
+            <Border Grid.Row="5" Background="#3C3C3C" BorderBrush="#555"
+                    BorderThickness="1" Padding="8" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="현재 결과" Foreground="#AAA" FontSize="11" Margin="0,0,0,4"/>
+                    <TextBlock Foreground="White" FontSize="13">
+                        <Run Text="라벨: "/>
+                        <Run Text="{Binding CurrentResult.Label, FallbackValue='-'}"/>
+                    </TextBlock>
+                    <TextBlock Foreground="White" FontSize="13">
+                        <Run Text="신뢰도: "/>
+                        <Run Text="{Binding CurrentResult.Confidence, StringFormat={}{0:P1}, FallbackValue='-'}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- 썸네일 그리드 -->
+            <TextBlock Grid.Row="6" Text="이미지 리스트"
+                       Foreground="#AAA" FontSize="11" Margin="0,0,0,4"
+                       VerticalAlignment="Top"/>
+            <ScrollViewer Grid.Row="6" Margin="0,18,0,0"
+                          VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Results}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="80" Height="80" Margin="2"
+                                    BorderThickness="2"
+                                    BorderBrush="{Binding IsDefect, Converter={StaticResource BoolToColorConverter}}">
+                                <Image Source="{Binding ImagePath}" Stretch="UniformToFill"/>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- 전체 결과 버튼 -->
+            <Button Grid.Row="7" Content="전체 결과 보기"
+                    Command="{Binding ShowAllResultsCommand}"
+                    Height="36" Margin="0,8,0,0"
+                    Background="#5C2D91" Foreground="White" BorderThickness="0"/>
+        </Grid>
+
+        <!-- 하단 상태바 -->
+        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1"
+                Background="#333" Margin="0,4,0,0" Padding="8,0">
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="#CCC" VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</Window>
