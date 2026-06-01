@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DL_ImageInspector_Example.Models
+namespace DL_ImageInspector.Core.Models
 {
     public class ImageResult
     {

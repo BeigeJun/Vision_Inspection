@@ -1,9 +1,11 @@
-﻿using DL_ImageInspector_Example.Services;
-using DL_ImageInspector_Example.Views;
+﻿using DL_ImageInspector.Core.Services;
+using DL_ImageInspector.Main;
+using DL_ImageInspector.Main.Views;
+using DL_ImageInspector.Result;
 using Prism.DryIoc;
 using Prism.Ioc;
+using Prism.Modularity;
 using System.Windows;
-
 
 namespace DL_ImageInspector_Example
 {
@@ -18,6 +20,12 @@ namespace DL_ImageInspector_Example
         {
             containerRegistry.RegisterSingleton<IInferenceService, InferenceService>();
         }
-    }
 
+        protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
+        {
+            //MainModule, ResultModule 등록
+            moduleCatalog.AddModule<MainModule>();
+            moduleCatalog.AddModule<ResultModule>();
+        }
+    }
 }

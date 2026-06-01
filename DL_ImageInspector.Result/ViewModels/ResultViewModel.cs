@@ -1,10 +1,10 @@
-﻿using DL_ImageInspector_Example.Models;
+﻿using DL_ImageInspector.Core.Models;
 using Prism.Commands;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace DL_ImageInspector_Example.ViewModels
+namespace DL_ImageInspector.Result.ViewModels
 {
     public class ResultViewModel : BindableBase
     {

@@ -1,10 +1,10 @@
-﻿using DL_ImageInspector_Example.Models;
+﻿using DL_ImageInspector.Core.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DL_ImageInspector_Example.Services
+namespace DL_ImageInspector.Core.Services
 {
     public enum BackendType { TensorRT = 0, ONNX = 1, OpenVINO = 2 }
 

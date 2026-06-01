@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
 
-namespace DL_ImageInspector_Example.Converters
+namespace DL_ImageInspector.Core.Converters
 {
     public class BoolToColorConverter : IValueConverter
     {

@@ -1,24 +1,22 @@
-﻿using DL_ImageInspector_Example.Models;
-using DL_ImageInspector_Example.Services;
-using DL_ImageInspector_Example.Views;
+﻿using DL_ImageInspector.Core.Models;
+using DL_ImageInspector.Core.Services;
+using DL_ImageInspector.Result.Views;
+using DL_ImageInspector.Result.ViewModels;
 using Prism.Commands;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace DL_ImageInspector_Example.ViewModels
+namespace DL_ImageInspector.Main.ViewModels
 {
     public class MainViewModel : BindableBase
     {
         private readonly IInferenceService _inferenceService;
 
-        // =====================
-        // 바인딩 프로퍼티
-        // =====================
-
+        // 바인딩 프로퍼티 -> 값이 변경되면 UI에 자동으로 반영
         private string _currentImagePath;
-        public string CurrentImagePath
+        public string CurrentImagePath // -> UI에 보이는 경로
         {
             get => _currentImagePath;
             set => SetProperty(ref _currentImagePath, value);
@@ -97,9 +95,7 @@ namespace DL_ImageInspector_Example.ViewModels
         private string[] _imagePaths = new string[0];
         private int _currentIndex = 0;
 
-        // =====================
         // 커맨드
-        // =====================
         public DelegateCommand LoadModelCommand { get; }
         public DelegateCommand SelectFolderCommand { get; }
         public DelegateCommand StartInspectionCommand { get; }

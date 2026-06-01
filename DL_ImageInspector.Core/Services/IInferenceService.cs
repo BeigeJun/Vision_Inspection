@@ -1,7 +1,7 @@
-﻿using DL_ImageInspector_Example.Models;
+﻿using DL_ImageInspector.Core.Models;
 using System.Collections.Generic;
 
-namespace DL_ImageInspector_Example.Services
+namespace DL_ImageInspector.Core.Services
 {
     public interface IInferenceService
     {

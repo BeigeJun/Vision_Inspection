@@ -14,4 +14,10 @@
     <PackageReference Include="System.Drawing.Common" Version="10.0.8" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DL_ImageInspector.Core\DL_ImageInspector.Core.csproj" />
+    <ProjectReference Include="..\DL_ImageInspector.Main\DL_ImageInspector.Main.csproj" />
+    <ProjectReference Include="..\DL_ImageInspector.Result\DL_ImageInspector.Result.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace DL_ImageInspector_Example.Services
+namespace DL_ImageInspector.Core.Services
 {
     public static class NativeInference
     {

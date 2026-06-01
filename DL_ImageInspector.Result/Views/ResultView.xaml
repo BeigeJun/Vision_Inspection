@@ -1,7 +1,7 @@
-﻿<Window x:Class="DL_ImageInspector_Example.Views.ResultView"
+﻿<Window x:Class="DL_ImageInspector.Result.Views.ResultView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:converters="clr-namespace:DL_ImageInspector_Example.Converters"
+        xmlns:converters="clr-namespace:DL_ImageInspector.Core.Converters;assembly=DL_ImageInspector.Core"
         Title="전체 결과" Height="600" Width="900"
         Background="#1E1E1E">
 

@@ -1,4 +1,6 @@
-﻿using DL_ImageInspector_Example.ViewModels;
+﻿using DL_ImageInspector.Core.Services;
+using DL_ImageInspector.Main.ViewModels;
+
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,8 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-
-namespace DL_ImageInspector_Example.Views
+namespace DL_ImageInspector.Main.Views
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
