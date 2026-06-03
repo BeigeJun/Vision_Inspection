@@ -88,7 +88,7 @@
                     <StackPanel>
                         <TextBlock Text="사용가능한" Foreground="#AAA"
                                    FontSize="10" Margin="0,0,0,2"/>
-                        <TextBlock Text="포맷(ONNX OPENVINO RT)" Foreground="White"
+                        <TextBlock Text="포맷(Onnx OpenVINO TensorRT)" Foreground="White"
                                    FontSize="11" FontWeight="Bold" Margin="0,0,0,4"
                                    TextWrapping="Wrap"/>
                         <ComboBox SelectedValue="{Binding SelectedFormat}"

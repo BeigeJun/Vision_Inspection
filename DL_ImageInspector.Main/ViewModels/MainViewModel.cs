@@ -9,6 +9,7 @@ using Prism.Commands;
 using Prism.Mvvm;
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -154,6 +155,8 @@ namespace DL_ImageInspector.Main.ViewModels
 
         private DispatcherTimer _timer;
         private System.Diagnostics.PerformanceCounter _cpuCounter;
+        private ulong _totalVramMiB;
+        private bool _isGpuQuerying = false;
 
         // =====================
         // 커맨드
@@ -179,10 +182,20 @@ namespace DL_ImageInspector.Main.ViewModels
             ShowAllResultsCommand = new DelegateCommand(OnShowAllResults);
             ShowSystemInfoCommand = new DelegateCommand(OnShowSystemInfo);
 
-            // 타이머 초기화
             _cpuCounter = new System.Diagnostics.PerformanceCounter("Processor", "% Processor Time", "_Total");
+            _cpuCounter.NextValue(); // 첫 호출은 항상 0 - 워밍업
+
+            // nvidia-smi로 총 VRAM 읽기
+            try
+            {
+                string output = RunNvidiaSmi("--query-gpu=memory.total --format=csv,noheader,nounits");
+                if (ulong.TryParse(output.Trim(), out ulong totalMiB))
+                    _totalVramMiB = totalMiB;
+            }
+            catch { }
+
             _timer = new DispatcherTimer();
-            _timer.Interval = TimeSpan.FromSeconds(1);
+            _timer.Interval = TimeSpan.FromMilliseconds(1000);
             _timer.Tick += OnTimerTick;
             _timer.Start();
         }
@@ -190,15 +203,14 @@ namespace DL_ImageInspector.Main.ViewModels
         // 모델 로드
         private void OnLoadModel()
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog
+            var dialog = new Microsoft.Win32.OpenFolderDialog
             {
-                Title = "모델 파일 선택",
-                Filter = "모델 파일|*.onnx;*.xml;*.engine|모든 파일|*.*"
+                Title = "폴더 선택"
             };
 
             if (dialog.ShowDialog() == true)
             {
-                ModelPath = dialog.FileName;
+                ModelPath = dialog.FolderName;
 
                 var realService = _inferenceService as InferenceService;
                 if (realService == null) return;
@@ -211,8 +223,7 @@ namespace DL_ImageInspector.Main.ViewModels
                     _ => BackendType.ONNX
                 };
 
-                string folderPath = System.IO.Path.GetDirectoryName(dialog.FileName);
-                bool ok = realService.LoadModel(folderPath, SelectedDevice, backend, 900, 900);
+                bool ok = realService.LoadModel(ModelPath, SelectedDevice, backend, 900, 900);
                 IsModelLoaded = ok;
                 StatusMessage = ok ? "모델 로드 성공!" : "모델 로드 실패!";
             }
@@ -310,29 +321,61 @@ namespace DL_ImageInspector.Main.ViewModels
         // 타이머 틱
         private void OnTimerTick(object sender, EventArgs e)
         {
-            float cpu = _cpuCounter.NextValue();
-            CPUValue = cpu;
-            CPUPercent = $"{cpu:F1}%";
-
+            // CPU 점유율
             try
             {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT * FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
-                float gpuTotal = 0;
-                int count = 0;
-                foreach (var obj in searcher.Get())
-                {
-                    gpuTotal += Convert.ToSingle(obj["UtilizationPercentage"]);
-                    count++;
-                }
-                float gpu = count > 0 ? gpuTotal / count : 0;
-                GPUValue = gpu;
-                GPUPercent = $"{gpu:F1}%";
+                float cpu = _cpuCounter.NextValue();
+                CPUValue = cpu;
+                CPUPercent = $"{cpu:F1}%";
             }
             catch
             {
-                GPUPercent = "N/A";
+                CPUPercent = "N/A";
             }
+
+            // GPU VRAM - nvidia-smi (백그라운드, 중복 실행 방지)
+            if (!_isGpuQuerying)
+            {
+                _isGpuQuerying = true;
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        string output = RunNvidiaSmi("--query-gpu=memory.used --format=csv,noheader,nounits");
+                        if (ulong.TryParse(output.Trim(), out ulong usedMiB))
+                        {
+                            double vramPercent = _totalVramMiB > 0 ? (double)usedMiB / _totalVramMiB * 100.0 : 0;
+                            float usedGB = usedMiB / 1024f;
+                            float totalGB = _totalVramMiB / 1024f;
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                GPUValue = vramPercent;
+                                GPUPercent = $"{usedGB:F1} / {totalGB:F1} GB ({vramPercent:F1}%)";
+                            });
+                        }
+                    }
+                    catch
+                    {
+                        Application.Current.Dispatcher.Invoke(() => GPUPercent = "N/A");
+                    }
+                    finally
+                    {
+                        _isGpuQuerying = false;
+                    }
+                });
+            }
+        }
+
+        private static string RunNvidiaSmi(string args)
+        {
+            var psi = new ProcessStartInfo("nvidia-smi", args)
+            {
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            return proc?.StandardOutput.ReadToEnd() ?? "";
         }
     }
 }

@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace DL_ImageInspector.Core.Services
 {
-    public enum BackendType { TensorRT = 0, ONNX = 1, OpenVINO = 2 }
+    public enum BackendType { ONNX = 0, OpenVINO = 1, TensorRT = 2 }
 
     public class InferenceService : IInferenceService, IDisposable
     {
