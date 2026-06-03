@@ -1,0 +1,122 @@
+﻿<Window x:Class="DL_ImageInspector.SystemInfo.Views.SystemInfoView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:DL_ImageInspector.Core.Converters;assembly=DL_ImageInspector.Core"
+        Title="시스템 정보" Height="400" Width="500"
+        Background="#1E1E1E" ResizeMode="NoResize">
+
+    <Window.Resources>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- CPU 정보 -->
+        <Border Grid.Row="0" Background="#2D2D2D" BorderBrush="#555"
+                BorderThickness="1" Padding="12" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="CPU" Foreground="#AAA"
+                           FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                <TextBlock Foreground="White" FontSize="13">
+                    <Run Text="이름: "/>
+                    <Run Text="{Binding SystemInfo.CpuName, FallbackValue='-'}"/>
+                </TextBlock>
+                <TextBlock Foreground="White" FontSize="13">
+                    <Run Text="코어: "/>
+                    <Run Text="{Binding SystemInfo.CpuCores, FallbackValue='-'}"/>
+                    <Run Text=" 코어 / "/>
+                    <Run Text="{Binding SystemInfo.CpuThreads, FallbackValue='-'}"/>
+                    <Run Text=" 스레드"/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- GPU 정보 -->
+        <Border Grid.Row="1" Background="#2D2D2D" BorderBrush="#555"
+                BorderThickness="1" Padding="12" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="GPU" Foreground="#AAA"
+                           FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                <TextBlock Foreground="White" FontSize="13">
+                    <Run Text="이름: "/>
+                    <Run Text="{Binding SystemInfo.GpuName, FallbackValue='-'}"/>
+                </TextBlock>
+                <TextBlock Foreground="White" FontSize="13">
+                    <Run Text="VRAM: "/>
+                    <Run Text="{Binding SystemInfo.GpuVram, FallbackValue='-'}"/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- 사용 가능한 포맷 -->
+        <Border Grid.Row="2" Background="#2D2D2D" BorderBrush="#555"
+                BorderThickness="1" Padding="12" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="사용 가능한 포맷" Foreground="#AAA"
+                           FontSize="12" FontWeight="Bold" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ONNX -->
+                    <Border Grid.Column="0" Background="#3C3C3C"
+                            BorderBrush="#555" BorderThickness="1"
+                            Padding="8" Margin="0,0,4,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="ONNX" Foreground="White"
+                                       FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding OnnxStatus}"
+                                       HorizontalAlignment="Center" FontSize="11"
+                                       Foreground="{Binding SystemInfo.IsOnnxAvailable,
+                                           Converter={StaticResource BoolToColorConverter}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- OpenVINO -->
+                    <Border Grid.Column="1" Background="#3C3C3C"
+                            BorderBrush="#555" BorderThickness="1"
+                            Padding="8" Margin="4,0,4,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="OpenVINO" Foreground="White"
+                                       FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding OpenVinoStatus}"
+                                       HorizontalAlignment="Center" FontSize="11"
+                                       Foreground="{Binding SystemInfo.IsOpenVinoAvailable,
+                                           Converter={StaticResource BoolToColorConverter}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- TensorRT -->
+                    <Border Grid.Column="2" Background="#3C3C3C"
+                            BorderBrush="#555" BorderThickness="1"
+                            Padding="8" Margin="4,0,0,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="TensorRT" Foreground="White"
+                                       FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding TensorRtStatus}"
+                                       HorizontalAlignment="Center" FontSize="11"
+                                       Foreground="{Binding SystemInfo.IsTensorRtAvailable,
+                                           Converter={StaticResource BoolToColorConverter}}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 닫기 버튼 -->
+        <Button Grid.Row="4" Content="닫기"
+                Command="{Binding CloseCommand}"
+                HorizontalAlignment="Right" Width="80"
+                Background="#C42B1C" Foreground="White" BorderThickness="0"/>
+    </Grid>
+</Window>

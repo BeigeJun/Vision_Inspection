@@ -2,11 +2,16 @@
 using DL_ImageInspector.Core.Services;
 using DL_ImageInspector.Result.Views;
 using DL_ImageInspector.Result.ViewModels;
+using DL_ImageInspector.SystemInfo.Services;
+using DL_ImageInspector.SystemInfo.ViewModels;
+using DL_ImageInspector.SystemInfo.Views;
 using Prism.Commands;
 using Prism.Mvvm;
+using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace DL_ImageInspector.Main.ViewModels
 {
@@ -14,9 +19,12 @@ namespace DL_ImageInspector.Main.ViewModels
     {
         private readonly IInferenceService _inferenceService;
 
-        // 바인딩 프로퍼티 -> 값이 변경되면 UI에 자동으로 반영
+        // =====================
+        // 바인딩 프로퍼티
+        // =====================
+
         private string _currentImagePath;
-        public string CurrentImagePath // -> UI에 보이는 경로
+        public string CurrentImagePath
         {
             get => _currentImagePath;
             set => SetProperty(ref _currentImagePath, value);
@@ -92,15 +100,70 @@ namespace DL_ImageInspector.Main.ViewModels
             set => SetProperty(ref _selectedFormat, value);
         }
 
+        private double _progressValue;
+        public double ProgressValue
+        {
+            get => _progressValue;
+            set => SetProperty(ref _progressValue, value);
+        }
+
+        private string _progressText = "0 / 0";
+        public string ProgressText
+        {
+            get => _progressText;
+            set => SetProperty(ref _progressText, value);
+        }
+
+        private double _confidenceValue;
+        public double ConfidenceValue
+        {
+            get => _confidenceValue;
+            set => SetProperty(ref _confidenceValue, value);
+        }
+
+        private double _cpuValue;
+        public double CPUValue
+        {
+            get => _cpuValue;
+            set => SetProperty(ref _cpuValue, value);
+        }
+
+        private string _cpuPercent = "0%";
+        public string CPUPercent
+        {
+            get => _cpuPercent;
+            set => SetProperty(ref _cpuPercent, value);
+        }
+
+        private double _gpuValue;
+        public double GPUValue
+        {
+            get => _gpuValue;
+            set => SetProperty(ref _gpuValue, value);
+        }
+
+        private string _gpuPercent = "0%";
+        public string GPUPercent
+        {
+            get => _gpuPercent;
+            set => SetProperty(ref _gpuPercent, value);
+        }
+
         private string[] _imagePaths = new string[0];
         private int _currentIndex = 0;
 
+        private DispatcherTimer _timer;
+        private System.Diagnostics.PerformanceCounter _cpuCounter;
+
+        // =====================
         // 커맨드
+        // =====================
         public DelegateCommand LoadModelCommand { get; }
         public DelegateCommand SelectFolderCommand { get; }
         public DelegateCommand StartInspectionCommand { get; }
         public DelegateCommand NextImageCommand { get; }
         public DelegateCommand ShowAllResultsCommand { get; }
+        public DelegateCommand ShowSystemInfoCommand { get; }
 
         // =====================
         // 생성자
@@ -114,6 +177,14 @@ namespace DL_ImageInspector.Main.ViewModels
             StartInspectionCommand = new DelegateCommand(async () => await OnStartInspection(), () => !IsBusy);
             NextImageCommand = new DelegateCommand(OnNextImage, () => !IsBusy);
             ShowAllResultsCommand = new DelegateCommand(OnShowAllResults);
+            ShowSystemInfoCommand = new DelegateCommand(OnShowSystemInfo);
+
+            // 타이머 초기화
+            _cpuCounter = new System.Diagnostics.PerformanceCounter("Processor", "% Processor Time", "_Total");
+            _timer = new DispatcherTimer();
+            _timer.Interval = TimeSpan.FromSeconds(1);
+            _timer.Tick += OnTimerTick;
+            _timer.Start();
         }
 
         // 모델 로드
@@ -122,7 +193,7 @@ namespace DL_ImageInspector.Main.ViewModels
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
                 Title = "모델 파일 선택",
-                Filter = "모델 파일|*.onnx;*.xml;*.trt|모든 파일|*.*"
+                Filter = "모델 파일|*.onnx;*.xml;*.engine|모든 파일|*.*"
             };
 
             if (dialog.ShowDialog() == true)
@@ -140,9 +211,7 @@ namespace DL_ImageInspector.Main.ViewModels
                     _ => BackendType.ONNX
                 };
 
-                // 파일 경로가 아닌 폴더 경로만 넘겨야 함!
                 string folderPath = System.IO.Path.GetDirectoryName(dialog.FileName);
-
                 bool ok = realService.LoadModel(folderPath, SelectedDevice, backend, 900, 900);
                 IsModelLoaded = ok;
                 StatusMessage = ok ? "모델 로드 성공!" : "모델 로드 실패!";
@@ -197,6 +266,9 @@ namespace DL_ImageInspector.Main.ViewModels
                         Results.Add(result);
                         CurrentImagePath = path;
                         CurrentResult = result;
+                        ProgressValue = (double)Results.Count / _imagePaths.Length * 100;
+                        ProgressText = $"{Results.Count} / {_imagePaths.Length}";
+                        ConfidenceValue = result.Confidence * 100;
                         StatusMessage = $"검사 중... {Results.Count}/{_imagePaths.Length}";
                     });
                 }
@@ -224,6 +296,43 @@ namespace DL_ImageInspector.Main.ViewModels
             vm.SetWindow(view);
             vm.LoadResults(Results);
             view.ShowDialog();
+        }
+
+        // 시스템 정보 보기
+        private void OnShowSystemInfo()
+        {
+            var service = new SystemInfoService();
+            var vm = new SystemInfoViewModel(service);
+            var view = new SystemInfoView(vm);
+            view.ShowDialog();
+        }
+
+        // 타이머 틱
+        private void OnTimerTick(object sender, EventArgs e)
+        {
+            float cpu = _cpuCounter.NextValue();
+            CPUValue = cpu;
+            CPUPercent = $"{cpu:F1}%";
+
+            try
+            {
+                using var searcher = new System.Management.ManagementObjectSearcher(
+                    "SELECT * FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+                float gpuTotal = 0;
+                int count = 0;
+                foreach (var obj in searcher.Get())
+                {
+                    gpuTotal += Convert.ToSingle(obj["UtilizationPercentage"]);
+                    count++;
+                }
+                float gpu = count > 0 ? gpuTotal / count : 0;
+                GPUValue = gpu;
+                GPUPercent = $"{gpu:F1}%";
+            }
+            catch
+            {
+                GPUPercent = "N/A";
+            }
         }
     }
 }

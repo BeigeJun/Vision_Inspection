@@ -2,6 +2,7 @@
 using DL_ImageInspector.Main;
 using DL_ImageInspector.Main.Views;
 using DL_ImageInspector.Result;
+using DL_ImageInspector.SystemInfo;
 using Prism.DryIoc;
 using Prism.Ioc;
 using Prism.Modularity;
@@ -23,9 +24,9 @@ namespace DL_ImageInspector_Example
 
         protected override void ConfigureModuleCatalog(IModuleCatalog moduleCatalog)
         {
-            //MainModule, ResultModule 등록
             moduleCatalog.AddModule<MainModule>();
             moduleCatalog.AddModule<ResultModule>();
+            moduleCatalog.AddModule<SystemInfoModule>();
         }
     }
 }

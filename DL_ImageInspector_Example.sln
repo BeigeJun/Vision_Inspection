@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DL_ImageInspector.Main", "D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DL_ImageInspector.Result", "DL_ImageInspector.Result\DL_ImageInspector.Result.csproj", "{01290145-5AC9-45F4-A3A9-D3482F91AD5C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DL_ImageInspector.SystemInfo", "DL_ImageInspector.SystemInfo\DL_ImageInspector.SystemInfo.csproj", "{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,14 @@ Global
 		{01290145-5AC9-45F4-A3A9-D3482F91AD5C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{01290145-5AC9-45F4-A3A9-D3482F91AD5C}.Release|x64.ActiveCfg = Release|Any CPU
 		{01290145-5AC9-45F4-A3A9-D3482F91AD5C}.Release|x64.Build.0 = Release|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Debug|x64.Build.0 = Debug|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Release|x64.ActiveCfg = Release|Any CPU
+		{DBCC1F93-F133-4CF8-912D-2ABDB38CC331}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

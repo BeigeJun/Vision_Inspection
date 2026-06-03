@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DL_ImageInspector.Core\DL_ImageInspector.Core.csproj" />
     <ProjectReference Include="..\DL_ImageInspector.Result\DL_ImageInspector.Result.csproj" />
+    <ProjectReference Include="..\DL_ImageInspector.SystemInfo\DL_ImageInspector.SystemInfo.csproj" />
   </ItemGroup>
 
 </Project>
